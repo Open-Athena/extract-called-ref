@@ -9,7 +9,7 @@ jobs:
   test-extraction:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Test extracting from test workflow
         id: test-extract
@@ -22,9 +22,10 @@ jobs:
           echo "Extracted ref: ${{ steps.test-extract.outputs.ref }}"
           echo "Method: ${{ steps.test-extract.outputs.extraction_method }}"
 
-          # Should extract 'v4' from the checkout action above
-          if [ "${{ steps.test-extract.outputs.ref }}" != "v4" ]; then
-            echo "ERROR: Expected ref 'v4', got '${{ steps.test-extract.outputs.ref }}'"
+          # Should extract the commit SHA `actions/checkout` is pinned to above
+          EXPECTED=$(grep -m1 -oE 'actions/checkout@[0-9a-f]{40}' .github/workflows/test.yml | cut -d@ -f2)
+          if [ "${{ steps.test-extract.outputs.ref }}" != "$EXPECTED" ]; then
+            echo "ERROR: Expected ref '$EXPECTED', got '${{ steps.test-extract.outputs.ref }}'"
             exit 1
           fi
 
@@ -36,7 +37,7 @@ jobs:
   test-default:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Test with non-existent target
         id: test-default
@@ -61,7 +62,7 @@ jobs:
           fi
 
   test-reusable-workflow:
-    uses: ./.github/workflows/test-reusable.yml@main
+    uses: ./.github/workflows/test-reusable.yml
 
   test-called-extraction:
     needs: test-reusable-workflow
